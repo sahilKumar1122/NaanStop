@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: restaurant-os-postgres
+    environment:
+      POSTGRES_DB: restaurant_os
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - restaurant-os-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: restaurant-os-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - restaurant-os-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  restaurant-os-network:
+    driver: bridge
+

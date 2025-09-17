@@ -1,0 +1,12 @@
+    node_modules/
+    .next/
+    dist/
+    build/
+    .turbo/
+    .pnpm-store/
+    .env*
+    coverage/
+    .DS_Store
+    Thumbs.db
+node_modules
+

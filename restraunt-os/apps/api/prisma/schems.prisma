@@ -1,0 +1,95 @@
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+generator client { provider = "prisma-client-js" }
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(OWNER) // OWNER | STAFF
+  restaurant   Restaurant? @relation(fields: [restaurantId], references: [id])
+  restaurantId String?
+  createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
+model Restaurant {
+  id        String     @id @default(cuid())
+  name      String
+  slug      String     @unique
+  address   String?
+  phone     String?
+  owner     User?
+  tables    Table[]
+  menuItems MenuItem[]
+  orders    Order[]
+  createdAt DateTime   @default(now())
+}
+
+model Table {
+  id            String    @id @default(cuid())
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id])
+  restaurantId  String
+  tableNumber   Int
+  code          String    @unique // used in QR URLs
+  createdAt     DateTime  @default(now())
+
+  @@unique([restaurantId, tableNumber])
+}
+
+model MenuItem {
+  id            String     @id @default(cuid())
+  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id])
+  restaurantId  String
+  name          String
+  description   String?
+  priceCents    Int
+  imageUrl      String?
+  category      String?
+  isAvailable   Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+}
+
+model Order {
+  id            String     @id @default(cuid())
+  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id])
+  restaurantId  String
+  type          OrderType   // DINE_IN | TAKEAWAY
+  tableId       String?
+  table         Table?      @relation(fields: [tableId], references: [id])
+  customerName  String?
+  customerPhone String?
+  scheduledAt   DateTime?   // for preorders
+  status        OrderStatus @default(PENDING)
+  subtotalCents Int
+  totalCents    Int
+  items         OrderItem[]
+  payment       Payment?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  order      Order    @relation(fields: [orderId], references: [id])
+  orderId    String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  menuItemId String
+  quantity   Int
+  priceCents Int      // snapshot
+}
+
+model Payment {
+  id              String     @id @default(cuid())
+  order           Order      @relation(fields: [orderId], references: [id])
+  orderId         String     @unique
+  provider        String     // 'stripe' | 'razorpay'
+  providerId      String?    // session id / payment id
+  status          PaymentStatus @default(PENDING)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+enum Role { OWNER STAFF }
+enum OrderType { DINE_IN TAKEAWAY }
+enum OrderStatus { PENDING IN_PROGRESS READY COMPLETED CANCELED }
+enum PaymentStatus { PENDING PAID FAILED REFUNDED }

@@ -9,8 +9,8 @@
     "static/development/_ssgManifest.js"
   ],
   "rootMainFiles": [
-    "static/chunks/webpack.js",
-    "static/chunks/main-app.js"
+    "static/js/webpack.1a0bb71a.js",
+    "static/js/main-app.aaa11fe8.js"
   ],
   "pages": {
     "/_app": []

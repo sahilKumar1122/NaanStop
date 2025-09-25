@@ -2,8 +2,8 @@ import './globals.css'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Restaurant OS',
-  description: 'Complete POS and ordering solution for modern restaurants',
+  title: 'NaanStop - Restaurant Management System',
+  description: 'Complete restaurant ordering and management solution',
 }
 
 export default function RootLayout({
